@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - master
+
   pull_request:
     branches:
       - master
@@ -15,35 +16,40 @@ jobs:
     runs-on: ubuntu-22.04
 
     steps:
+      # Step 1: Checkout Repository
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      # Step 2: Setup Python
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
+      # Step 3: Install Dependencies
       - name: Install Dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      # Step 4: Verify Python Application
       - name: Verify Python Application
         run: |
-          python -m compileall -q app.py
+          python -m py_compile app.py
 
+      # Step 5: Build Docker Image
       - name: Build Docker Image
         run: |
-          docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/simple-webapp-flask:latest .
+          docker build -t taneeruvikram02/simple-webapp-flask:latest .
 
+      # Step 6: Login to Docker Hub
       - name: Login to Docker Hub
-        if: github.event_name == 'push'
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
+      # Step 7: Push Docker Image
       - name: Push Docker Image
-        if: github.event_name == 'push'
         run: |
-          docker push ${{ secrets.DOCKERHUB_USERNAME }}/simple-webapp-flask:latest
+          docker push taneeruvikram02/simple-webapp-flask:latest
