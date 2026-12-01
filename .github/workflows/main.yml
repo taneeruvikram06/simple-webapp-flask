@@ -31,3 +31,7 @@ jobs:
 
       - name: Verify Python Application
         run: python -m compileall -q .
+
+      - name: Build Docker Image
+        run: |
+          docker build -t simple-webapp-flask:latest .
